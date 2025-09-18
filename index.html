@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>小拿的狀態小屋</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Patrick+Hand&display=swap');
+
+    body {
+      background: linear-gradient(135deg, #ffe6f0, #f3e6ff);
+      font-family: 'Patrick Hand', 'Comic Neue', cursive;
+      text-align: center;
+      color: #a64ca6;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #ff66b3;
+      font-size: 2.5em;
+      margin-top: 10px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+      100% { transform: translateY(0); }
+    }
+
+    .card {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+      padding: 20px;
+      margin: 20px auto;
+      width: 600px; /* 調整寬度 */
+    }
+
+    .buttons {
+      margin: 10px 0;
+    }
+
+    button {
+      background-color: #ff99cc;
+      border: none;
+      padding: 15px 20px;
+      margin: 20px;
+      font-size: 1.2em;
+      border-radius: 15px;
+      cursor: pointer;
+      color: white;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      transition: transform 0.2s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+      font-family: 'Patrick Hand', 'Comic Neue', cursive;
+    }
+
+    button:hover {
+      background-color: #ff66b3;
+      transform: scale(1.1);
+      box-shadow: 0 8px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    .hearts span {
+      font-size: 2em;
+      cursor: pointer;
+      display: inline-block;
+      transition: transform 0.2s ease;
+    }
+
+    .hearts span.clicked {
+      animation: pop 0.3s ease;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.4); }
+      100% { transform: scale(1); }
+    }
+
+    textarea {
+      width: 90%;
+      border-radius: 10px;
+      border: 1px solid #ffb3d9;
+      padding: 8px;
+      font-size: 1em;
+      font-family: 'Patrick Hand', 'Comic Neue', cursive;
+      resize: none;
+    }
+
+    p {
+      font-size: 1.2em;
+      color: #cc66ff;
+    }
+  </style>
+</head>
+<body>
+  <h1>💌 小拿的狀態小屋 💌</h1>
+
+  <!-- 好感度 -->
+  <div class="card">
+    <h2>好感度</h2>
+    <p id="loveScore">80 / 100</p>
+    <div class="buttons">
+      <button onclick="changeLove(-5)">➖</button>
+      <button onclick="changeLove(5)">➕</button>
+    </div>
+  </div>
+  <div class="card">
+   <h2>性慾</h2>
+  <p id="desireScore">50 / 100</p>
+  <div class="buttons">
+    <button onclick="changeDesire(-5)">➖</button>
+    <button onclick="changeDesire(5)">➕</button>
+  </div>
+  </div>
+
+  <!-- 開心程度 -->
+  <div class="card">
+    <h2>開心程度</h2>
+    <div class="hearts" id="hearts">
+      <span>🖤</span><span>🖤</span><span>🖤</span><span>🖤</span><span>🖤</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>小打的禮物</h2>
+    <div class="buttons">
+      <button onclick="clickDesire('banana')">🍌</button>
+      <button onclick="clickDesire('chocolate')">🍫</button>
+      <button onclick="clickDesire('lollipop')">🍭</button>
+    </div>
+    <p>🍌 被點了 <span id="bananaCount">0</span> 次</p>
+    <p>🍫 被點了 <span id="chocolateCount">0</span> 次</p>
+    <p>🍭 被點了 <span id="lollipopCount">0</span> 次</p>
+  </div>
+
+  <!-- 現在在幹嘛 -->
+  <div class="card">
+    <h2>現在在幹嘛</h2>
+    <textarea id="status" rows="3" placeholder="輸入現在在做什麼..."></textarea>
+  </div>
+
+  <!-- 交往第幾天 -->
+  <div class="card">
+    <h2>交往第幾天</h2>
+    <input type="date" id="startDate">
+    <p id="daysCount">請選擇交往開始日期</p>
+  </div>
+
+  <script>
+    // 好感度
+    let love = parseInt(localStorage.getItem('love')) || 80;
+    document.getElementById('loveScore').textContent = love + " / 100";
+    function changeLove(amount) {
+      love = Math.min(100, Math.max(0, love + amount));
+      document.getElementById('loveScore').textContent = love + " / 100";
+      localStorage.setItem('love', love);
+    }
+	   let desire = parseInt(localStorage.getItem('desire')) || 50;
+  const desireScore = document.getElementById('desireScore');
+  desireScore.textContent = desire + " / 100";
+
+  function changeDesire(amount) {
+    desire = Math.min(100, Math.max(0, desire + amount));
+    desireScore.textContent = desire + " / 100";
+    localStorage.setItem('desire', desire);
+  }
+
+    // 開心程度
+    let heartsSelected = parseInt(localStorage.getItem('hearts')) || 0;
+    const heartContainer = document.getElementById('hearts');
+    const hearts = heartContainer.querySelectorAll('span');
+    function updateHearts(count) {
+      hearts.forEach((heart, index) => {
+        heart.textContent = index < count ? '💜' : '🖤';
+      });
+    }
+    hearts.forEach((heart, index) => {
+      heart.addEventListener('click', () => {
+        heartsSelected = index + 1;
+        updateHearts(heartsSelected);
+        heart.classList.add('clicked');
+        setTimeout(() => heart.classList.remove('clicked'), 300);
+        localStorage.setItem('hearts', heartsSelected);
+      });
+    });
+    updateHearts(heartsSelected);
+
+    // 性慾指數
+    let counts = {
+      banana: parseInt(localStorage.getItem('banana')) || 0,
+      chocolate: parseInt(localStorage.getItem('chocolate')) || 0,
+      lollipop: parseInt(localStorage.getItem('lollipop')) || 0
+    };
+    function updateDesireDisplay() {
+      document.getElementById('bananaCount').textContent = counts.banana;
+      document.getElementById('chocolateCount').textContent = counts.chocolate;
+      document.getElementById('lollipopCount').textContent = counts.lollipop;
+    }
+    function clickDesire(type) {
+      counts[type] += 1;
+      localStorage.setItem(type, counts[type]);
+      updateDesireDisplay();
+    }
+    updateDesireDisplay();
+
+    // 現在在幹嘛
+    const statusBox = document.getElementById('status');
+    statusBox.value = localStorage.getItem('status') || "";
+    statusBox.addEventListener('input', () => {
+      localStorage.setItem('status', statusBox.value);
+    });
+
+    // 交往第幾天
+    const startDateInput = document.getElementById('startDate');
+    const daysCountText = document.getElementById('daysCount');
+    startDateInput.value = localStorage.getItem('startDate') || "";
+    if (startDateInput.value) updateDays();
+    startDateInput.addEventListener('change', () => {
+      localStorage.setItem('startDate', startDateInput.value);
+      updateDays();
+    });
+    function updateDays() {
+      if (!startDateInput.value) return;
+      const start = new Date(startDateInput.value);
+      const today = new Date();
+      const diffTime = today - start;
+      const days = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
+      daysCountText.textContent = `今天是我們交往的第 ${days} 天 💕`;
+    }
+  </script>
+</body>
+</html>
